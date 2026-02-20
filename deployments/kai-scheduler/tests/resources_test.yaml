@@ -445,3 +445,33 @@ tests:
       - equal:
           path: spec.admission.service.resources.limits["intel.com/sriov_netdevice"]
           value: "2"
+
+  # ======================================
+  # Scheduler Plugin Server Bind Address Tests
+  # ======================================
+  - it: should render scheduler pluginServerBindAddress when configured
+    set:
+      scheduler.pluginServerBindAddress: "0.0.0.0"
+    asserts:
+      - exists:
+          path: spec.scheduler.pluginServerBindAddress
+      - equal:
+          path: spec.scheduler.pluginServerBindAddress
+          value: "0.0.0.0"
+
+  - it: should render scheduler pluginServerBindAddress with custom value
+    set:
+      scheduler.pluginServerBindAddress: "127.0.0.1"
+    asserts:
+      - exists:
+          path: spec.scheduler.pluginServerBindAddress
+      - equal:
+          path: spec.scheduler.pluginServerBindAddress
+          value: "127.0.0.1"
+
+  - it: should not render scheduler pluginServerBindAddress when not configured
+    set:
+      scheduler.pluginServerBindAddress: ""
+    asserts:
+      - notExists:
+          path: spec.scheduler.pluginServerBindAddress

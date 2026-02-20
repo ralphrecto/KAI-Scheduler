@@ -264,6 +264,10 @@ func buildArgsList(
 		args = append(args, fmt.Sprintf("--%s=:%s", "listen-address", portNumberString))
 	}
 
+	if kaiConfig.Spec.Scheduler.PluginServerBindAddress != nil {
+		args = append(args, fmt.Sprintf("--%s=%s", "plugin-server-bind-address", *kaiConfig.Spec.Scheduler.PluginServerBindAddress))
+	}
+
 	if kaiConfig.Spec.QueueController.MetricsNamespace != nil {
 		args = append(args, fmt.Sprintf("--%s=%s", "metrics-namespace", *kaiConfig.Spec.QueueController.MetricsNamespace))
 	}

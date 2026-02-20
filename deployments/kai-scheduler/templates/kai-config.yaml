@@ -202,3 +202,6 @@ spec:
     schedulerService:
       port: {{ .Values.scheduler.ports.metricsPort }}
     {{- end }}
+    {{- if .Values.scheduler.pluginServerBindAddress }}
+    pluginServerBindAddress: {{ .Values.scheduler.pluginServerBindAddress }}
+    {{- end }}

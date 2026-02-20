@@ -69,6 +69,7 @@ func TestAddFlags(t *testing.T) {
 		NodePoolLabelKey:                  constants.DefaultNodePoolLabelKey,
 		QueueLabelKey:                     constants.DefaultQueueLabel,
 		PluginServerPort:                  8081,
+		PluginServerBindAddress:           defaultPluginServerBindAddress,
 		CPUWorkerNodeLabelKey:             constants.DefaultCPUWorkerNodeLabelKey,
 		GPUWorkerNodeLabelKey:             constants.DefaultGPUWorkerNodeLabelKey,
 		MIGWorkerNodeLabelKey:             constants.DefaultMIGWorkerNodeLabelKey,

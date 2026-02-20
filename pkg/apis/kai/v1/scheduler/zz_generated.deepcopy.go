@@ -32,6 +32,11 @@ func (in *Scheduler) DeepCopyInto(out *Scheduler) {
 		*out = new(Service)
 		(*in).DeepCopyInto(*out)
 	}
+	if in.PluginServerBindAddress != nil {
+		in, out := &in.PluginServerBindAddress, &out.PluginServerBindAddress
+		*out = new(string)
+		**out = **in
+	}
 	if in.Replicas != nil {
 		in, out := &in.Replicas, &out.Replicas
 		*out = new(int32)

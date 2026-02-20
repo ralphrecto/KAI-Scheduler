@@ -50,6 +50,14 @@ var _ = Describe("Scheduler", func() {
 		Expect(*scheduler.SchedulerService.TargetPort).To(Equal(8080))
 	})
 
+	It("Set Defaults with PluginServerBindAddress unset", func(ctx context.Context) {
+		scheduler := &Scheduler{}
+		var replicaCount int32 = 1
+		scheduler.SetDefaultsWhereNeeded(&replicaCount)
+		Expect(scheduler.PluginServerBindAddress).NotTo(BeNil())
+		Expect(*scheduler.PluginServerBindAddress).To(Equal("0.0.0.0"))
+	})
+
 	It("Replicas set to replicaCount value", func(ctx context.Context) {
 		scheduler := &Scheduler{}
 		var replicaCount int32 = 4

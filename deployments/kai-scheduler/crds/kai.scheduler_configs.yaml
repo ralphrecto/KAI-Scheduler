@@ -7870,6 +7870,10 @@ spec:
                     description: GOGC configures the GOGC environment variable for
                       the scheduler container
                     type: integer
+                  pluginServerBindAddress:
+                    description: PluginServerBindAddress specifies the bind address
+                      for the plugin server
+                    type: string
                   replicas:
                     description: Replicas specifies the number of replicas of the
                       scheduler service

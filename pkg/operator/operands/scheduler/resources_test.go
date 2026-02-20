@@ -274,6 +274,49 @@ func TestBuildArgsList(t *testing.T) {
 			},
 			notExpected: []string{"leader-elect"},
 		},
+		{
+			name: "with explicit plugin server bind address",
+			config: &kaiv1.Config{
+				Spec: kaiv1.ConfigSpec{
+					Global: &kaiv1.GlobalConfig{
+						SchedulerName: ptr.To("test-scheduler"),
+					},
+					Namespace: "kai-system",
+					Scheduler: &kaiv1scheduler.Scheduler{
+						Replicas:                ptr.To(int32(1)),
+						PluginServerBindAddress: ptr.To("127.0.0.1"),
+					},
+				},
+			},
+			shard: &kaiv1.SchedulingShard{},
+			expected: map[string]string{
+				"scheduler-conf":             "config.yaml",
+				"scheduler-name":             "test-scheduler",
+				"namespace":                  "kai-system",
+				"plugin-server-bind-address": "127.0.0.1",
+			},
+		},
+		{
+			name: "with default plugin server bind address",
+			config: &kaiv1.Config{
+				Spec: kaiv1.ConfigSpec{
+					Global: &kaiv1.GlobalConfig{
+						SchedulerName: ptr.To("test-scheduler"),
+					},
+					Namespace: "kai-system",
+					Scheduler: &kaiv1scheduler.Scheduler{
+						Replicas: ptr.To(int32(1)),
+					},
+				},
+			},
+			shard: &kaiv1.SchedulingShard{},
+			expected: map[string]string{
+				"scheduler-conf":             "config.yaml",
+				"scheduler-name":             "test-scheduler",
+				"namespace":                  "kai-system",
+				"plugin-server-bind-address": "0.0.0.0",
+			},
+		},
 	}
 
 	for _, tt := range tests {

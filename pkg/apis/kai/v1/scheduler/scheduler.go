@@ -27,6 +27,10 @@ type Scheduler struct {
 	// +kubebuilder:validation:Optional
 	SchedulerService *Service `json:"schedulerService,omitempty"`
 
+	// PluginServerBindAddress specifies the bind address for the plugin server
+	// +kubebuilder:validation:Optional
+	PluginServerBindAddress *string `json:"pluginServerBindAddress,omitempty"`
+
 	// Replicas specifies the number of replicas of the scheduler service
 	// +kubebuilder:validation:Optional
 	Replicas *int32 `json:"replicas,omitempty"`
@@ -61,6 +65,8 @@ func (s *Scheduler) SetDefaultsWhereNeeded(replicaCount *int32) {
 
 	s.SchedulerService = common.SetDefault(s.SchedulerService, &Service{})
 	s.SchedulerService.SetDefaultsWhereNeeded()
+
+	s.PluginServerBindAddress = common.SetDefault(s.PluginServerBindAddress, ptr.To("0.0.0.0"))
 
 	s.Replicas = common.SetDefault(s.Replicas, ptr.To(ptr.Deref(replicaCount, 1)))
 }

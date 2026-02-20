@@ -76,6 +76,7 @@ scheduler:
     pullPolicy: IfNotPresent
     # tag: ""  # Optional: Override global.tag or Chart.AppVersion
   placementStrategy: binpack
+  pluginServerBindAddress: "0.0.0.0"
   ports:
     metricsPort: 8080
   # plugins allows overriding or adding custom scheduler plugins

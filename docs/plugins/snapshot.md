@@ -38,6 +38,17 @@ sleep 2
 curl -vv "localhost:8081/get-snapshot" > snapshot.gzip
 ```
 
+#### Accessing the plugin server via a Kubernetes Service
+
+By default, the plugin server binds to `0.0.0.0`, making it reachable from outside the pod (e.g., via a Kubernetes Service). To restrict access to localhost only, set `pluginServerBindAddress` in the Helm chart values:
+
+```yaml
+scheduler:
+  pluginServerBindAddress: "127.0.0.1"
+```
+
+When bound to `127.0.0.1`, the plugin server is only reachable via `kubectl port-forward` or from inside the pod.
+
 ### Analyzing a Snapshot
 
 Use the snapshot tool to analyze a captured snapshot:
