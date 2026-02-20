@@ -113,6 +113,8 @@ func (p *PodGroupController) serviceForKAIConfig(
 		"app": p.BaseResourceName,
 	}
 
+	common.ApplyServiceAnnotations(service, kaiConfig.Spec.Global.ServiceAnnotations)
+
 	return []client.Object{service}, nil
 }
 

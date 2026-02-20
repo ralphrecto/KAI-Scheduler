@@ -223,6 +223,7 @@ func (s *SchedulerForShard) serviceForShard(
 		service.Annotations = map[string]string{}
 	}
 	service.Annotations["prometheus.io/scrape"] = "true"
+	common.ApplyServiceAnnotations(service, kaiConfig.Spec.Global.ServiceAnnotations)
 
 	service.Spec.ClusterIP = "None"
 	service.Spec.Ports = []corev1.ServicePort{

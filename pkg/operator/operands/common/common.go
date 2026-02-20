@@ -249,6 +249,18 @@ func CheckPrometheusCRDsAvailable(ctx context.Context, client client.Reader, tar
 	return CheckCRDsAvailable(ctx, client, names...)
 }
 
+func ApplyServiceAnnotations(service *v1.Service, annotations map[string]string) {
+	if len(annotations) == 0 {
+		return
+	}
+	if service.Annotations == nil {
+		service.Annotations = map[string]string{}
+	}
+	for k, v := range annotations {
+		service.Annotations[k] = v
+	}
+}
+
 func MergeAffinities(localAffinity *v1.Affinity,
 	globalAffinity *v1.Affinity,
 	podAntiAffinityLabel map[string]string,

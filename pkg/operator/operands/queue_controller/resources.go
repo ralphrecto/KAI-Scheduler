@@ -118,6 +118,8 @@ func (q *QueueController) serviceForKAIConfig(
 		"app": q.BaseResourceName,
 	}
 
+	common.ApplyServiceAnnotations(service, kaiConfig.Spec.Global.ServiceAnnotations)
+
 	return []client.Object{service}, nil
 }
 

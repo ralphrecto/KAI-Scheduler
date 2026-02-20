@@ -40,6 +40,8 @@ spec:
     replicaCount: 2
     schedulerName: kai-scheduler
     nodePoolLabelKey: kai.scheduler/node-pool
+    serviceAnnotations:
+      prometheus.io/scrape: "true"
 ```
 
 #### SchedulingShard CRD (`schedulingshard.kai.scheduler`)

@@ -16,6 +16,13 @@ global:
   tolerations: []
   namespaceLabelSelector: {}
   podLabelSelector: {}
+  # serviceAnnotations specifies custom annotations to apply to all operator-managed Services.
+  # Useful for observability integrations such as Prometheus autodiscovery.
+  # Example:
+  # serviceAnnotations:
+  #   prometheus.io/scrape: "true"
+  #   prometheus.io/port: "8080"
+  serviceAnnotations: {}
   resourceReservation:
     namespace: kai-resource-reservation
     serviceAccount: kai-resource-reservation

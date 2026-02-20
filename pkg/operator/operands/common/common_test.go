@@ -332,6 +332,63 @@ var _ = Describe("AllObjectsExists", func() {
 	})
 })
 
+var _ = Describe("ApplyServiceAnnotations", func() {
+	It("should do nothing when annotations map is nil", func() {
+		service := &v1.Service{}
+		ApplyServiceAnnotations(service, nil)
+		Expect(service.Annotations).To(BeNil())
+	})
+
+	It("should do nothing when annotations map is empty", func() {
+		service := &v1.Service{}
+		ApplyServiceAnnotations(service, map[string]string{})
+		Expect(service.Annotations).To(BeNil())
+	})
+
+	It("should add annotations to a service with no existing annotations", func() {
+		service := &v1.Service{}
+		annotations := map[string]string{
+			"prometheus.io/scrape": "true",
+			"prometheus.io/port":  "8080",
+		}
+		ApplyServiceAnnotations(service, annotations)
+		Expect(service.Annotations).To(Equal(annotations))
+	})
+
+	It("should merge annotations with existing annotations", func() {
+		service := &v1.Service{
+			ObjectMeta: metav1.ObjectMeta{
+				Annotations: map[string]string{
+					"existing-key": "existing-value",
+				},
+			},
+		}
+		annotations := map[string]string{
+			"prometheus.io/scrape": "true",
+		}
+		ApplyServiceAnnotations(service, annotations)
+		Expect(service.Annotations).To(HaveLen(2))
+		Expect(service.Annotations["existing-key"]).To(Equal("existing-value"))
+		Expect(service.Annotations["prometheus.io/scrape"]).To(Equal("true"))
+	})
+
+	It("should override existing annotations with the same key", func() {
+		service := &v1.Service{
+			ObjectMeta: metav1.ObjectMeta{
+				Annotations: map[string]string{
+					"prometheus.io/scrape": "false",
+				},
+			},
+		}
+		annotations := map[string]string{
+			"prometheus.io/scrape": "true",
+		}
+		ApplyServiceAnnotations(service, annotations)
+		Expect(service.Annotations).To(HaveLen(1))
+		Expect(service.Annotations["prometheus.io/scrape"]).To(Equal("true"))
+	})
+})
+
 var _ = Describe("MergeAffinities", func() {
 	It("should return globalAffinity when localAffinity is nil", func() {
 		globalAffinity := &v1.Affinity{

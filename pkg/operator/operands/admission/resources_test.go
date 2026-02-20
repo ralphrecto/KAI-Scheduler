@@ -517,6 +517,7 @@ func TestServiceForKAIConfig(t *testing.T) {
 	config := &kaiv1.Config{
 		Spec: kaiv1.ConfigSpec{
 			Namespace: constants.DefaultKAINamespace,
+			Global:    &kaiv1.GlobalConfig{},
 			Admission: &admission.Admission{
 				Webhook: &admission.Webhook{
 					Port:        ptr.To(443),
@@ -567,4 +568,70 @@ func TestServiceForKAIConfig(t *testing.T) {
 	require.NotNil(t, metricsPort, "should have metrics port")
 	assert.Equal(t, int32(8080), metricsPort.Port)
 	assert.Equal(t, int32(8080), metricsPort.TargetPort.IntVal)
+}
+
+func TestServiceForKAIConfigWithServiceAnnotations(t *testing.T) {
+	ctx := context.Background()
+	client := fake.NewClientBuilder().Build()
+
+	config := &kaiv1.Config{
+		Spec: kaiv1.ConfigSpec{
+			Namespace: constants.DefaultKAINamespace,
+			Global: &kaiv1.GlobalConfig{
+				ServiceAnnotations: map[string]string{
+					"prometheus.io/scrape": "true",
+					"prometheus.io/port":  "8080",
+				},
+			},
+			Admission: &admission.Admission{
+				Webhook: &admission.Webhook{
+					Port:        ptr.To(443),
+					TargetPort:  ptr.To(9443),
+					MetricsPort: ptr.To(8080),
+				},
+			},
+		},
+	}
+
+	a := &Admission{BaseResourceName: defaultResourceName}
+	objects, err := a.serviceForKAIConfig(ctx, client, config)
+	require.NoError(t, err)
+	require.Len(t, objects, 1)
+
+	serviceObj, ok := objects[0].(*v1.Service)
+	require.True(t, ok, "service should be of type *v1.Service")
+
+	assert.Equal(t, "true", serviceObj.Annotations["prometheus.io/scrape"])
+	assert.Equal(t, "8080", serviceObj.Annotations["prometheus.io/port"])
+}
+
+func TestServiceForKAIConfigWithoutServiceAnnotations(t *testing.T) {
+	ctx := context.Background()
+	client := fake.NewClientBuilder().Build()
+
+	config := &kaiv1.Config{
+		Spec: kaiv1.ConfigSpec{
+			Namespace: constants.DefaultKAINamespace,
+			Global:    &kaiv1.GlobalConfig{},
+			Admission: &admission.Admission{
+				Webhook: &admission.Webhook{
+					Port:        ptr.To(443),
+					TargetPort:  ptr.To(9443),
+					MetricsPort: ptr.To(8080),
+				},
+			},
+		},
+	}
+
+	a := &Admission{BaseResourceName: defaultResourceName}
+	objects, err := a.serviceForKAIConfig(ctx, client, config)
+	require.NoError(t, err)
+	require.Len(t, objects, 1)
+
+	serviceObj, ok := objects[0].(*v1.Service)
+	require.True(t, ok, "service should be of type *v1.Service")
+
+	// When no service annotations are set, the service should not have custom annotations
+	// (it may have the "app" label from ObjectForKAIConfig, but no extra annotations)
+	assert.Empty(t, serviceObj.Annotations)
 }
